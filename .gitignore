@@ -1,0 +1,14 @@
+/.local/
+/.venv/
+__pycache__/
+*.py[cod]
+/runs/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite.lock
+*.log
+*.jsonl
+*.gguf
+.env
+.env.*

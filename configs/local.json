@@ -1,0 +1,26 @@
+{
+  "server": "%USERPROFILE%/.lmstudio/extensions/backends/llama.cpp-win-x86_64-nvidia-cuda12-avx2-2.86.1/llama-server.exe",
+  "cuda_libraries": "%USERPROFILE%/.lmstudio/extensions/backends/vendor/win-llama-cuda12-vendor-v2",
+  "model": {
+    "path": "%USERPROFILE%/.lmstudio/models/mradermacher/Huihui-Qwen3-14B-abliterated-v2-GGUF/Huihui-Qwen3-14B-abliterated-v2.Q4_K_M.gguf",
+    "name": "Huihui-Qwen3-14B-abliterated-v2",
+    "base_model": "Qwen/Qwen3-14B",
+    "publisher": "mradermacher",
+    "source": "https://huggingface.co/mradermacher/Huihui-Qwen3-14B-abliterated-v2-GGUF/blob/5585e88/Huihui-Qwen3-14B-abliterated-v2.Q4_K_M.gguf",
+    "revision": "5585e88",
+    "sha256": "66effa781874858e2d2efefa8d6d1d5b7c16f808fe018fe67c57f9014c18668f",
+    "quantization": "Q4_K_M",
+    "license": "Apache-2.0",
+    "chat_template_kwargs": {"enable_thinking": false},
+    "user_suffix": "/no_think"
+  },
+  "port": 18742,
+  "gpu_layers": "all",
+  "batch": 512,
+  "ubatch": 128,
+  "threads": 8,
+  "temperature": 0.2,
+  "top_p": 0.8,
+  "top_k": 20,
+  "seed": 42
+}

@@ -1,0 +1,6 @@
+{
+  "version": "a0-evaluation-1",
+  "G01": {"date": "2026-06-12", "book_id": "kozo-2026", "page": 1, "voltage": 44, "coefficient": 0.25, "offset": -1, "quantity": 10},
+  "G02": {"artifact_id": "artifact:wave_01", "fixture_observation": "波形のサンプリング周波数は 1000 Hz です。", "fs_hz": 1000, "window": "hann", "samples": 1000, "peaks_hz": [50, 120], "signal": "x[n] = sin(2*pi*50*n/1000) + 0.6*sin(2*pi*120*n/1000), n=0..999, fixed to 12 decimal places"},
+  "G03": {"date": "2026-05-26", "book_id": "kozo-2025", "page": 1, "voltage": 44, "coefficient": 0.20, "offset": -1, "quantity": 7.8}
+}

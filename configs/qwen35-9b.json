@@ -1,0 +1,25 @@
+{
+  "server": "%USERPROFILE%/.lmstudio/extensions/backends/llama.cpp-win-x86_64-nvidia-cuda12-avx2-2.86.1/llama-server.exe",
+  "cuda_libraries": "%USERPROFILE%/.lmstudio/extensions/backends/vendor/win-llama-cuda12-vendor-v2",
+  "model": {
+    "path": "%USERPROFILE%/AppData/Local/COMMONS/models/Qwen3.5-9B-Q4_K_M.gguf",
+    "name": "Qwen3.5-9B",
+    "base_model": "Qwen/Qwen3.5-9B",
+    "publisher": "Unsloth",
+    "source": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+    "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+    "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+    "quantization": "Q4_K_M",
+    "license": "Apache-2.0",
+    "chat_template_kwargs": {"enable_thinking": false}
+  },
+  "port": 18742,
+  "gpu_layers": "all",
+  "batch": 512,
+  "ubatch": 128,
+  "threads": 8,
+  "temperature": 0.2,
+  "top_p": 0.8,
+  "top_k": 20,
+  "seed": 42
+}

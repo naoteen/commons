@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>録音の作業室 · COMMONS</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="COMMONS 作業室">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>COMMONS</span>
+      </a>
+      <div class="topbar-actions">
+        <div id="connection" class="connection" role="status"><span></span><b>接続を確認中</b></div>
+        <button id="close-room" type="button" aria-label="作業室を終了" disabled>終了</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="work-title">
+      <div class="hero-copy">
+        <div class="eyebrow">澪と取り組む共同作業</div>
+        <h1 id="work-title">録音の作業室</h1>
+        <p>録音Aに含まれる音を調べて、測定条件と結果を作業ノートに残しましょう。</p>
+      </div>
+      <figure class="recording">
+        <figcaption><span>録音 A</span><span>波形の一部</span></figcaption>
+        <canvas id="waveform" width="720" height="192" role="img" aria-label="録音Aの波形の一部"></canvas>
+      </figure>
+    </section>
+
+    <div class="workspace">
+      <section class="conversation panel" aria-labelledby="conversation-title">
+        <header class="conversation-head">
+          <div class="persona-icon" aria-hidden="true">澪</div>
+          <div>
+            <h2 id="conversation-title">澪（みお）</h2>
+            <p>音の調査を一緒に進める作業相手</p>
+          </div>
+        </header>
+        <div id="transcript" class="transcript" role="log" aria-label="澪との会話" tabindex="0"></div>
+
+        <div class="response-area">
+          <div id="suggestions" class="suggestions" hidden>
+            <button type="button" data-draft="録音解析手引を探して、調べ方を一緒に決めよう。">手引を探す</button>
+            <button type="button" data-draft="録音Aの主な周波数成分を調べよう。何が必要かな？">録音の調査を始める</button>
+          </div>
+          <div id="progress" class="progress" role="status" hidden><i aria-hidden="true"></i><span></span></div>
+          <div id="error" class="error" role="alert" hidden></div>
+          <div class="follow-up">
+            <button type="button" id="resume" class="secondary" hidden>保存した依頼を再開</button>
+            <button type="button" id="show-card" class="secondary" hidden>録音Aの測定カードを見る</button>
+          </div>
+          <form id="composer">
+            <div class="input-row">
+              <label class="visually-hidden" for="message">澪へのメッセージ</label>
+              <textarea id="message" rows="2" maxlength="1000" placeholder="澪に話しかける" required></textarea>
+              <button type="submit" id="send" disabled>送信 <span aria-hidden="true">↑</span></button>
+            </div>
+            <div class="composer-footer">
+              <span class="shortcut">Enterで送信 <span aria-hidden="true">·</span> Shift+Enterで改行</span>
+              <span id="saved" class="save-status">会話とノートをこのPCに保存</span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <aside class="desk" aria-label="録音の調査資料と記録">
+        <section class="panel desk-section">
+          <h2>机の上</h2>
+          <details id="measurement-card" class="measurement">
+            <summary><span class="card-icon" aria-hidden="true"></span><span>録音Aの測定カード</span></summary>
+            <div class="measurement-content">
+              <div class="measurement-value"><span>サンプリング周波数</span><strong>1,600 <small>Hz</small></strong></div>
+              <button id="share-measurement" type="button" class="secondary"
+                      data-draft="測定カードを確認しました。録音Aのサンプリング周波数は 1600 Hz です。">会話欄に条件を入れる</button>
+            </div>
+          </details>
+          <div id="references" class="references"></div>
+          <div id="spectrum" class="spectrum" hidden></div>
+        </section>
+        <section class="panel desk-section">
+          <h2>次の約束</h2>
+          <div id="commitment" class="commitment"><p class="muted">「次は〜する約束にしよう」と、澪に伝えられます。</p></div>
+        </section>
+        <section class="panel desk-section">
+          <h2>作業ノート</h2>
+          <div id="notes" class="notes"><p class="muted">「条件と結果をノートに残して」と頼むと、ここで確認できます。</p></div>
+        </section>
+      </aside>
+    </div>
+    <noscript>会話を表示するには、このページのJavaScriptを有効にしてください。</noscript>
+  </main>
+</body>
+</html>
