@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 from .hardware import capture_template
 from .metrics import Monitor, hardware_report, now, write_json
 from .models import CONTEXT, OUTPUT, REQUEST_SECONDS, ManagedServer, ModelError
+from .profiles import configure
 from .store import EventStore, WorkbenchError, as_json, new_id
 from .workbench import CALLS, REPAIRS, STEPS, TASK_SECONDS, TOOLS, unique_json_keys
 from .workroom import ACTOR, PUBLIC, WORLD, StateConflict, Workroom, message_text
@@ -40,10 +41,11 @@ def recording_preview():
 
 
 class WorkroomEngine:
-    def __init__(self, room, config_path, measure):
+    def __init__(self, room, config_path, measure, settings=None):
         self.room = room
         self.config_path = config_path
         self.measure = measure
+        self.settings = settings
         self.server = None
         self.stack = None
         self.monitor = None
@@ -57,7 +59,9 @@ class WorkroomEngine:
             except ModelError:
                 self.close()
         config = json.loads(self.config_path.read_text(encoding="utf-8"))
-        folder = self.room.database.parent / "engine" / new_id("i0-")
+        if self.settings is not None:
+            config = configure(config, self.settings)
+        folder = self.room.database.parent / "engine" / new_id(self.room.stage.lower() + "-")
         folder.mkdir(parents=True)
         server = self.server = ManagedServer(config, folder)
         self.stack = ExitStack()
@@ -65,11 +69,12 @@ class WorkroomEngine:
             if self.measure:
                 self.monitor = self.stack.enter_context(Monitor(folder, server))
             manifest = {
-                "started_at": now(), "run_id": folder.name, "session": self.room.run_id, "stage": "I0",
-                "profile": "local_workbench", "engine": server.metadata(), "context": CONTEXT, "slots": 1,
-                "output_limit": OUTPUT, "roles": {"A": "llama_cpp", "B": "fixed_context", "C": "fixed_scene"},
+                "started_at": now(), "run_id": folder.name, "session": self.room.run_id, "stage": self.room.stage,
+                "profile": self.room.profile, "engine": server.metadata(), "context": config.get("context", CONTEXT),
+                "slots": 1, "output_limit": config.get("output_limit", OUTPUT),
+                "roles": {"A": "llama_cpp", "B": "profile_context", "C": "profile_observations"},
                 "actor": ACTOR, "world": WORLD, "interface": "loopback_browser", "database": str(self.room.database),
-                "sampling": {key: config[key] for key in ("seed", "temperature", "top_p", "top_k")},
+                "sampling": {key: config[key] for key in ("seed", "temperature", "top_p", "top_k", "thinking") if key in config},
                 "budgets": {"A": CALLS, "B": 0, "C": 0, "tools": TOOLS, "repairs": REPAIRS, "steps": STEPS,
                             "request_seconds": REQUEST_SECONDS, "task_seconds": TASK_SECONDS},
                 "dependencies_external_inference": False,
@@ -299,11 +304,16 @@ def own_workroom(database):
             msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
 
 
-def serve(database, run_id, config, port, open_browser, measure):
-    room = Workroom(database.resolve(), run_id)
+def serve(database, run_id, config, port, open_browser, measure, *, stage="I0", settings=None):
+    if stage == "I0":
+        room = Workroom(database.resolve(), run_id)
+    else:
+        from .dialogue import DialogueRoom
+
+        room = DialogueRoom(database.resolve(), run_id, stage)
     with own_workroom(room.database):
         room.initialize()
-        studio = Studio(room, WorkroomEngine(room, config, measure))
+        studio = Studio(room, WorkroomEngine(room, config, measure, settings))
         with RoomHTTPServer(port, studio) as http:
             print(f"COMMONS 作業室  {http.url}/", flush=True)
             print("終了するにはこのウィンドウで Ctrl+C を押してください。会話は自動で保存されます。", flush=True)

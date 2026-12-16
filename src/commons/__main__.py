@@ -5,6 +5,7 @@ from pathlib import Path
 from .hardware import capture_template
 from .metrics import now, write_json
 from .models import FakeClient, ManagedServer, ManualClient, ModelError
+from .profiles import PROFILE_FILE, STAGES, profile_settings
 from .store import EventStore, WorkbenchError, new_id
 from .tools import Library, ToolRegistry
 from .workbench import run_task, stats, unique_json_keys
@@ -38,12 +39,18 @@ def main():
     web.add_argument("--port", type=int, default=WEB_PORT)
     web.add_argument("--open-browser", action="store_true", help="既定のブラウザを開く")
     web.add_argument("--measure", action="store_true", help="開発用の資源測定と全記録を保存する")
+    web.add_argument("--profile", choices=("dialogue", "task"), default="dialogue")
+    web.add_argument("--stage", choices=STAGES, default="D1")
+    web.add_argument("--profile-config", type=Path, default=PROFILE_FILE)
     args = parser.parse_args()
     if args.command == "web":
+        task = args.profile == "task"
         try:
-            serve(args.db or Path("runs/i0/workroom.sqlite"), args.run_id or "i0-workroom",
-                  args.config, args.port, args.open_browser, args.measure)
-        except (WorkbenchError, OSError, OverflowError) as error:
+            serve(args.db or Path("runs/i0/workroom.sqlite" if task else "runs/dialogue/workroom.sqlite"),
+                  args.run_id or ("i0-workroom" if task else "dialogue-workroom"),
+                  args.config, args.port, args.open_browser, args.measure,
+                  stage="I0" if task else args.stage, settings=profile_settings(args.profile_config, args.profile))
+        except (ModelError, KeyError, ValueError, OSError, OverflowError) as error:
             parser.exit(1, f"{error}\n")
         return 0
     registry = ToolRegistry(Library(Path("cases/public")))

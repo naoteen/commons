@@ -3,11 +3,11 @@
 版：0.3 / 2026-12-16  
 目的：手元のPCで有用な認知と神器の連携を成立させ、人格・記憶と現実／仮想世界への接続を交換可能にする。
 
-作業台の初期実装、起動手順、実機での判定をそれぞれ `src/commons/`、[RUNBOOK.md](RUNBOOK.md)、[PLAN.md](PLAN.md) に保存している。容量・応答・品質の実測は各実行のログを参照する。
+作業台の初期実装、起動手順、実機での判定をそれぞれ `src/commons/`、[RUNBOOK.md](docs/RUNBOOK.md)、[PLAN.md](docs/PLAN.md) に保存している。容量・応答・品質の実測は各実行のログを参照する。
 
 GitHubには実行ログ、会話データ、モデル、Python環境を含めていない。ローカルで動かすには、対応するPython環境、CUDA推論器、GGUFモデルを別途用意し、`configs/local.json` を使用環境に合わせる。RUNBOOK.mdの保存済み配布ファイルを使う手順は、それらのファイルがある環境向け。
 
-澪との共同作業を始めるには、Windowsで [Start-COMMONS.cmd](Start-COMMONS.cmd) を開く。ブラウザで録音を調べ、出典付きのノートを作り、前の会話や約束から再開できる。
+澪と自由に話すには、Windowsで [Start-COMMONS.cmd](Start-COMMONS.cmd) を開く。道具も使う会話と、従来の録音調査には起動オプションがある。[起動手順](docs/RUNBOOK.md)
 
 ## 1. v0.3で変更したこと
 

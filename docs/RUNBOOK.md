@@ -17,13 +17,22 @@ tar.exe -xzf $commonsArchive -C '.local\cpython'
 
 PythonアーカイブのSHA-256は `b5bd28026facbca690b9bd546d98e638a1fa9351298de0896f0d31073c4e7a81`。NumPyのSHA-256は `requirements-win.lock` に固定した。取得元は [Python Build Standalone 20261215](https://github.com/astral-sh/python-build-standalone/releases/tag/20261215) と [NumPy 2.5.5](https://pypi.org/project/numpy/2.5.5/)。
 
-## ブラウザで澪と共同作業する
+## ブラウザで澪と話す
 
-エクスプローラーで [Start-COMMONS.cmd](Start-COMMONS.cmd) をダブルクリックする。既定のブラウザで `http://127.0.0.1:8765/` が開く。PowerShellから同じ作業室を起動する場合は次のコマンドを使う。
+エクスプローラーで [Start-COMMONS.cmd](../Start-COMMONS.cmd) をダブルクリックすると、`http://127.0.0.1:8765/` に自由会話（D1）が開く。話題は自由に選べる。起動中の作業室は画面右上の「終了」で閉じてから切り替える。
 
 ```powershell
 & .\scripts\commons.ps1 web --open-browser
+& .\scripts\commons.ps1 web --stage D3 --open-browser
+& .\scripts\commons.ps1 web --stage D4 --open-browser
+& .\scripts\commons.ps1 web --profile task --open-browser
 ```
+
+自由会話の保存先は `runs/dialogue/workroom.sqlite`。D3は登録済みの道具と、合意した約束の保存を使える。D4はさらに出典付きの過去のノートと約束を入力に戻す。D0は人格設定なし、D2は世界の観測ありの比較用。各プロファイルの生成設定は [profiles.json](../configs/profiles.json) で変更できる。
+
+## 録音解析の作業室を開く
+
+`web --profile task --open-browser` で従来のI0を開く。以前の録音調査の記録はここから再開できる。
 
 1. 「手引を探す」を押すか、澪に自由に話しかける。初回の送信でローカルGPUモデルを読み込む。
 2. サンプリング周波数を聞かれたら、机の測定カードを開く。「会話欄に条件を入れる」で入力欄に貼り、内容を確認して送る。
@@ -37,7 +46,7 @@ PythonアーカイブのSHA-256は `b5bd28026facbca690b9bd546d98e638a1fa9351298d
 元の会話を保ったまま別の作業室を試す場合は、別のSQLiteファイルを指定する。
 
 ```powershell
-& .\scripts\commons.ps1 --db runs/i0/practice.sqlite web --open-browser
+& .\scripts\commons.ps1 --db runs/i0/practice.sqlite web --profile task --open-browser
 ```
 
 ## CLIの作業台
@@ -81,3 +90,12 @@ $env:PYTHONPATH = (Join-Path (Get-Location).Path 'src')
 ```
 
 会話の判定は `score.json`、発言と道具の証跡は `decision-log-1.jsonl` と `decision-log-2.jsonl` に残る。各起動時のGPU配置、メモリ、テンプレートは `engine/` に残る。対話の有用性や続けたいかは本人の試用で別途確認する。
+
+## 自由会話を比較する
+
+```powershell
+$env:PYTHONPATH = (Join-Path (Get-Location).Path 'src')
+& .\.venv\Scripts\python.exe -X utf8 tests/verify_dialogue.py runs/dialogue-repeat
+```
+
+同じモデルと4,096トークンで、D0〜D4、D1で温度だけを0.2にした条件、D1で過去の履歴だけを逆順のJSONにした条件を比較する。各条件で同じ8件を送り、実入力と応答は `decision-log.jsonl`、要約と所要時間は `turns.json`、生成設定は `run-manifest.json` に保存する。新しい試行には別の出力フォルダを指定する。

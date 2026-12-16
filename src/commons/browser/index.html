@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>録音の作業室 · COMMONS</title>
+  <title>COMMONS 作業室</title>
   <link rel="stylesheet" href="/style.css">
   <script defer src="/app.js"></script>
 </head>
@@ -25,11 +25,11 @@
   <main>
     <section class="hero" aria-labelledby="work-title">
       <div class="hero-copy">
-        <div class="eyebrow">澪と取り組む共同作業</div>
-        <h1 id="work-title">録音の作業室</h1>
-        <p>録音Aに含まれる音を調べて、測定条件と結果を作業ノートに残しましょう。</p>
+        <div class="eyebrow">COMMONS</div>
+        <h1 id="work-title">澪との会話</h1>
+        <p id="room-caption">気になることや、今日あったことから話せます。</p>
       </div>
-      <figure class="recording">
+      <figure class="recording" id="recording-preview" hidden>
         <figcaption><span>録音 A</span><span>波形の一部</span></figcaption>
         <canvas id="waveform" width="720" height="192" role="img" aria-label="録音Aの波形の一部"></canvas>
       </figure>
@@ -41,7 +41,7 @@
           <div class="persona-icon" aria-hidden="true">澪</div>
           <div>
             <h2 id="conversation-title">澪（みお）</h2>
-            <p>音の調査を一緒に進める作業相手</p>
+            <p id="room-mode">自由会話</p>
           </div>
         </header>
         <div id="transcript" class="transcript" role="log" aria-label="澪との会話" tabindex="0"></div>
@@ -71,7 +71,7 @@
         </div>
       </section>
 
-      <aside class="desk" aria-label="録音の調査資料と記録">
+      <aside class="desk" aria-label="録音の調査資料と記録" hidden>
         <section class="panel desk-section">
           <h2>机の上</h2>
           <details id="measurement-card" class="measurement">

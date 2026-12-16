@@ -1,0 +1,10 @@
+{
+  "task": {
+    "temperature": 0.2, "top_p": 0.8, "top_k": 20, "seed": 42,
+    "context": 4096, "output_limit": 512, "thinking": false
+  },
+  "dialogue": {
+    "temperature": 0.7, "top_p": 0.8, "top_k": 20, "seed": 42,
+    "context": 4096, "output_limit": 512, "thinking": false
+  }
+}

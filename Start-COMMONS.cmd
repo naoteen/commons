@@ -7,7 +7,7 @@ if not exist ".venv\Scripts\python.exe" (
     popd
     exit /b 1
 )
-".venv\Scripts\python.exe" -I -X utf8 -c "import runpy, sys; sys.path.insert(0, 'src'); runpy.run_module('commons', run_name='__main__')" web --open-browser
+".venv\Scripts\python.exe" -I -X utf8 -c "import runpy, sys; sys.path.insert(0, 'src'); runpy.run_module('commons', run_name='__main__')" web --open-browser %*
 set "COMMONS_EXIT=%ERRORLEVEL%"
 if not "%COMMONS_EXIT%"=="0" pause
 popd

@@ -51,6 +51,7 @@ class Decision:
     text: str = ""
     operation: str = ""
     args: dict | None = None
+    change: dict | None = None
 
 
 def unique_json_keys(pairs):
@@ -151,7 +152,7 @@ class ContextPolicy:
             if remaining <= 0:
                 raise ModelError("文脈の組み立てが時間の上限に達しました。")
             tokens = client.count(messages, remaining)
-            if tokens is None or tokens + OUTPUT <= CONTEXT:
+            if tokens is None or tokens + getattr(client, "output_limit", OUTPUT) <= getattr(client, "context", CONTEXT):
                 return messages, tokens, {"used_memory_ids": [item["id"] for item in prior],
                                          "dropped_history_groups": dropped,
                                          "dropped_memory_groups": len(self.prior) - len(prior),
@@ -191,8 +192,10 @@ def record_speech(store, task_id, text, caused_by):
     return store.append(task_id, "speech", "A", {"text": text}, caused_by=caused_by)
 
 
-def run_task(store, registry, client, task_id, *, policy=None, save_speech=record_speech):
+def run_task(store, registry, client, task_id, *, policy=None, save_speech=record_speech,
+             decode=parse_decision, extract=public_content, save_change=None):
     policy = policy if policy is not None else ContextPolicy()
+    output_limit = getattr(client, "output_limit", OUTPUT)
     if not store.events(task_id):
         raise WorkbenchError("課題を先に登録してください。")
     while True:
@@ -211,10 +214,13 @@ def run_task(store, registry, client, task_id, *, policy=None, save_speech=recor
             messages, tokens, context = policy.build(store.events(task_id, visible_only=True), client, timeout)
             generation_id = store.append(task_id, "generation_started", "A", {
                 "messages": client.server_messages(messages) if client.mode == "llama_cpp" else messages,
-                "mode": client.mode, "input_tokens": tokens, "output_limit": OUTPUT, **context,
+                "mode": client.mode, "input_tokens": tokens, "output_limit": output_limit, **context,
+                "generation_settings": {key: client.config[key] for key in
+                                        ("seed", "temperature", "top_p", "top_k", "thinking") if key in client.config}
+                if client.mode == "llama_cpp" else {},
             }, status="proposed", visibility="developer")
             generation_started = time.monotonic()
-            generated = client.generate(messages, timeout - (generation_started - started))
+            generated = client.generate(messages, timeout - (generation_started - started), output_limit)
         except (ModelError, EOFError) as error:
             store.append(task_id, "stopped", "X", {
                 "text": "推論が中断しました。開発ログに詳細を保存しました。", "auto_seconds": time.monotonic() - started,
@@ -224,15 +230,21 @@ def run_task(store, registry, client, task_id, *, policy=None, save_speech=recor
             return stats(store.events(task_id))
         generated_at = time.monotonic()
         wait = generated_at - generation_started if client.mode == "manual" else 0
-        answer = public_content(generated.text)
+        answer = extract(generated.text)
         completed_id = store.append(task_id, "generation_finished", "A", {
             **asdict(generated), "public_content": answer, "auto_seconds": generated_at - started - wait,
             "manual_wait_seconds": wait,
         }, caused_by=generation_id, visibility="developer")
         try:
             if generated.finish_reason == "length":
-                raise WorkbenchError("出力上限で途切れました。次の判断だけを短い定型書式で指定してください。")
-            decision = parse_decision(answer)
+                raise WorkbenchError("出力上限で途切れました。次の判断だけを短い定型書式で指定してください。"
+                                     if decode is parse_decision else "出力が上限で途切れました。短く答えてください。")
+            decision = decode(answer)
+            if decision.change is not None:
+                if save_change is None:
+                    raise WorkbenchError("このプロファイルでは状態を変更できません。")
+                save_change(store, task_id, decision, completed_id)
+                return stats(store.events(task_id))
         except WorkbenchError as error:
             if budgets["repairs"] >= REPAIRS:
                 store.append(task_id, "stopped", "X", {"text": str(error)}, status="failed", caused_by=completed_id)

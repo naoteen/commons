@@ -111,6 +111,7 @@ main { max-width: 1272px; margin: 0 auto; padding: 24px 28px 32px; }
 }
 .hero h1 { margin: 4px 0 7px; font-size: clamp(28px, 3.5vw, 43px); letter-spacing: .04em; line-height: 1.23; }
 .hero p { margin: 0; color: #d5e0d0; line-height: 1.8; }
+.hero.chat-only, .workspace.chat-only { grid-template-columns: minmax(0, 1fr); }
 .eyebrow { color: var(--accent); font-size: 12px; letter-spacing: .12em; font-weight: 700; }
 .recording {
   width: 100%;

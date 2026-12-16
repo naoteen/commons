@@ -147,6 +147,9 @@ def continuation(store, task_id):
 
 
 class Workroom:
+    profile = "task"
+    stage = "I0"
+
     def __init__(self, database, run_id):
         self.database = database
         self.run_id = run_id
@@ -199,6 +202,8 @@ class Workroom:
         task = self.last_task(events)
         commitment = latest_commitment(events)
         return {
+            "profile": self.profile,
+            "stage": self.stage,
             "revision": events[-1]["event_id"],
             "task": stats(store.events(task)) if task else None,
             "events": [event for event in events if event["kind"] in PUBLIC_KINDS],

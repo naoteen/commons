@@ -27,6 +27,7 @@ let pending = null;
 let refreshInProgress = null;
 let clientError = "";
 let closed = false;
+let recordingLoaded = false;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -87,13 +88,13 @@ function sources(ids) {
 function chatEvent(event) {
   const human = event.kind === "observation";
   const row = element("article", human ? "entry human" : "entry");
-  if (!human) {
+  if (!human && event.role !== "X") {
     const icon = element("span", "persona-icon small", "澪");
     icon.setAttribute("aria-hidden", "true");
     row.append(icon);
   }
   const body = element("div", "entry-body");
-  const label = element("div", "entry-label", human ? "あなた" : "澪");
+  const label = element("div", "entry-label", human ? "あなた" : event.role === "X" ? "作業室" : "澪");
   const time = element("time", "", timestamp.format(new Date(event.recorded_at)));
   time.dateTime = event.recorded_at;
   label.append(time);
@@ -209,6 +210,23 @@ function renderDesk() {
   });
 }
 
+function renderProfile() {
+  const task = state.profile === "task";
+  const tools = task || ["D3", "D4"].includes(state.stage);
+  document.querySelector(".workspace").classList.toggle("chat-only", !tools);
+  document.querySelector(".hero").classList.toggle("chat-only", !task);
+  document.querySelector(".desk").hidden = !tools;
+  get("work-title").textContent = task ? "録音の作業室" : "澪との会話";
+  get("room-caption").textContent = task ? "録音Aを調べて、測定条件と結果を作業ノートに残しましょう。"
+    : "気になることや、今日あったことから話せます。";
+  get("room-mode").textContent = task ? "録音の共同調査" : tools ? "自由会話・道具あり" : "自由会話";
+  get("recording-preview").hidden = !task;
+  if (task && !recordingLoaded) {
+    recordingLoaded = true;
+    drawWaveform().catch(() => {});
+  }
+}
+
 function updateControls() {
   const working = ["loading", "thinking"].includes(state?.status);
   const phase = state?.task?.phase;
@@ -229,7 +247,7 @@ function updateControls() {
   const question = state?.events.findLast((event) => event.kind === "question");
   get("show-card").hidden = !available || phase !== "waiting"
     || !/測定条件|サンプリング|標本化|サンプルレート|\bfs\b/i.test(question?.data.text || "");
-  get("suggestions").hidden = !connected || Boolean(state?.task);
+  get("suggestions").hidden = !connected || state?.profile !== "task" || Boolean(state?.task);
   input.placeholder = phase === "waiting" ? "澪の確認に答える" : "澪に話しかける";
   get("send").disabled = !available || phase === "ready" || !input.value.trim();
   get("saved").textContent = working || state?.task ? "会話とノートは自動保存" : "会話とノートをこのPCに保存";
@@ -256,6 +274,7 @@ function refresh() {
         clientError = "";
       }
       renderTranscript();
+      whenChanged("profile", state.profile + "/" + state.stage, renderProfile);
       renderDesk();
     } catch {
       connected = false;
@@ -361,5 +380,4 @@ async function drawWaveform() {
   plot.stroke();
 }
 
-drawWaveform().catch(() => {});
 poll();

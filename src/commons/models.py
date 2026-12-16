@@ -77,6 +77,8 @@ class LlamaClient:
         self.config = config
         self.port = config["port"]
         self.api_key = api_key
+        self.context = config.get("context", CONTEXT)
+        self.output_limit = config.get("output_limit", OUTPUT)
 
     def request(self, path, payload=None, timeout=REQUEST_SECONDS):
         if timeout <= 0:
@@ -173,8 +175,8 @@ class LlamaClient:
 
     def assert_idle(self):
         slots = self.request("/slots", timeout=3)
-        if len(slots) != 1 or slots[0].get("n_ctx") != CONTEXT or slots[0].get("speculative"):
-            raise ModelError("4096トークンの単一スロットを確認できません。")
+        if len(slots) != 1 or slots[0].get("n_ctx") != self.context or slots[0].get("speculative"):
+            raise ModelError(f"{self.context}トークンの単一スロットを確認できません。")
         if slots[0].get("is_processing") is not False:
             raise ModelError("前の生成が実行中です。")
         return slots[0]
@@ -194,11 +196,11 @@ class ManagedServer:
         self.api_key = secrets.token_urlsafe()
         self.client = LlamaClient(config, self.api_key)
         self.arguments = [
-            "-m", str(self.model), "--alias", "commons-local", "--ctx-size", str(CONTEXT),
+            "-m", str(self.model), "--alias", "commons-local", "--ctx-size", str(self.client.context),
             "--parallel", "1", "--gpu-layers", str(config["gpu_layers"]), "--fit", "off",
             "-b", str(config["batch"]), "-ub", str(config["ubatch"]),
             "-t", str(config["threads"]), "-tb", str(config["threads"]),
-            "--jinja", "--reasoning", "off", "--reasoning-format", "deepseek",
+            "--jinja", "--reasoning", "on" if config.get("thinking") else "off", "--reasoning-format", "deepseek",
             "--cache-ram", "0", "--no-cache-idle-slots", "--no-context-shift", "--no-ui", "--no-agent", "--slots",
             "--host", "127.0.0.1", "--port", str(config["port"]), "--timeout", str(REQUEST_SECONDS),
             "--offline", "--verbosity", "4",
